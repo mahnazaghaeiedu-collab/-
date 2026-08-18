@@ -1,0 +1,380 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>ماجراجویی سارا در سرزمین زاویه‌ها | پایه چهارم</title>
+    <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;700;900&display=swap" rel="stylesheet">
+    <style>
+        /* تنظیمات پایه برای جلوگیری از مشکلات اسکرول در موبایل */
+        html, body {
+            margin: 0;
+            padding: 0;
+            width: 100%;
+            min-height: 100%;
+            font-family: 'Vazirmatn', sans-serif;
+            background: linear-gradient(135deg, #0f172a 0%, #1e1b4b 100%);
+            overflow-x: hidden; /* جلوگیری از اسکرول افقی */
+            -webkit-text-size-adjust: 100%;
+        }
+
+        /* کانتینر اصلی بازی - اصلاح شده برای نمایش کامل در موبایل */
+        .game-container {
+            width: 100%;
+            max-width: 480px;
+            margin: 0 auto; /* وسط‌چین در دسکتاپ */
+            min-height: 100vh; /* حداقل ارتفاع به اندازه صفحه */
+            height: auto !important; /* اجازه افزایش ارتفاع در صورت نیاز */
+            background: #f8fafc;
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            box-shadow: 0 0 50px rgba(0,0,0,0.5);
+            padding-bottom: 20px; /* فضای خالی در پایین صفحه */
+        }
+
+        /* استایل صفحات داخلی - اصلاح شده */
+        .screen {
+            position: relative; /* تغییر از absolute به relative */
+            width: 100%;
+            min-height: 550px; /* حداقل ارتفاع برای هر صفحه */
+            height: auto; /* اجازه به ارتفاع برای تطابق با محتوا */
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            padding: 25px;
+            background: linear-gradient(180deg, #f8fafc 0%, #e2e8f0 100%);
+            transition: all 0.4s ease-in-out;
+            z-index: 1;
+            opacity: 1;
+        }
+
+        .screen.hidden {
+            opacity: 0;
+            pointer-events: none;
+            position: absolute; /* برای افکت مخفی شدن */
+            top: 0;
+            z-index: 0;
+        }
+
+        /* سایر استایل‌ها (بدون تغییر) */
+        .btn {
+            background: linear-gradient(135deg, #3b82f6 0%, #1d4ed8 100%);
+            border: none;
+            padding: 15px 30px;
+            font-size: 1.15rem;
+            font-weight: 900;
+            color: #fff;
+            border-radius: 50px;
+            cursor: pointer;
+            box-shadow: 0 8px 25px rgba(59, 130, 246, 0.4);
+            transition: transform 0.2s;
+            text-align: center;
+            width: 100%;
+            margin-top: 15px; /* فاصله از المان بالا */
+        }
+
+        .btn:active { transform: scale(0.96); }
+
+        .welcome-screen {
+            background: linear-gradient(135deg, #0284c7 0%, #0369a1 100%);
+            text-align: center;
+            justify-content: center;
+            align-items: center;
+            gap: 18px;
+            min-height: 100vh; /* صفحه خوش‌آمدگویی تمام صفحه باشد */
+        }
+
+        .welcome-screen h1 {
+            font-size: 1.9rem;
+            color: #fff;
+            text-shadow: 0 3px 6px rgba(0,0,0,0.2);
+            line-height: 1.3;
+            margin: 0;
+        }
+
+        .teacher-badge {
+            background: rgba(255, 255, 255, 0.95);
+            padding: 8px 18px;
+            border-radius: 20px;
+            font-weight: 700;
+            color: #0284c7;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+            font-size: 0.85rem;
+            margin-bottom: 10px;
+        }
+
+        .character-card {
+            background: #ffffff;
+            width: 110px;
+            height: 110px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 3.8rem;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+            border: 5px solid #fff;
+            animation: floatAnim 3s ease-in-out infinite;
+            margin: 0 auto;
+        }
+
+        @keyframes floatAnim {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-10px); }
+        }
+
+        .input-box {
+            width: 100%;
+            padding: 15px;
+            border-radius: 20px;
+            border: 3px solid #38bdf8;
+            font-size: 1.1rem;
+            font-weight: 700;
+            text-align: center;
+            outline: none;
+            background: #ffffff;
+            color: #1e293b;
+            margin-bottom: 10px;
+        }
+
+        .status-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: #ffffff;
+            padding: 10px 16px;
+            border-radius: 16px;
+            font-weight: 700;
+            font-size: 0.85rem;
+            color: #475569;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+            margin-bottom: 15px;
+        }
+
+        .status-group { display: flex; align-items: center; gap: 4px; }
+
+        .learning-box {
+            flex-grow: 1;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            gap: 15px;
+            text-align: center;
+            padding: 20px 0;
+        }
+
+        .dialogue-box {
+            background: #fff;
+            border: 3px solid #0ea5e9;
+            padding: 20px;
+            border-radius: 22px;
+            font-size: 1.05rem;
+            line-height: 1.8;
+            color: #1e293b;
+            box-shadow: 0 10px 25px rgba(14, 165, 233, 0.1);
+            width: 100%;
+            margin-top: 15px;
+        }
+
+        .game-board {
+            flex-grow: 1;
+            display: flex;
+            flex-direction: column;
+            justify-content: flex-start; /* تغییر از center برای جلوگیری از قطع شدن */
+            align-items: center;
+            gap: 15px;
+            position: relative;
+            padding-top: 10px;
+        }
+
+        .mission-title {
+            font-size: 0.95rem;
+            font-weight: 800;
+            color: #0284c7;
+            background: #e0f2fe;
+            padding: 5px 14px;
+            border-radius: 20px;
+            text-align: center;
+            margin-bottom: 5px;
+        }
+
+        .puzzle-card {
+            background: #ffffff;
+            width: 100%;
+            padding: 18px;
+            border-radius: 22px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 12px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.06);
+            border: 2px solid #e2e8f0;
+            margin-bottom: 15px;
+        }
+
+        .angle-canvas-container {
+            width: 120px;
+            height: 90px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: #f8fafc;
+            border: 2px dashed #cbd5e1;
+            border-radius: 18px;
+        }
+
+        .options-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 10px;
+            width: 100%;
+            margin-top: 10px;
+        }
+
+        .choice-btn {
+            background: linear-gradient(135deg, #0ea5e9 0%, #0369a1 100%);
+            border: none;
+            padding: 13px;
+            font-size: 0.95rem;
+            font-weight: 900;
+            color: white;
+            border-radius: 15px;
+            cursor: pointer;
+            box-shadow: 0 4px 12px rgba(14, 165, 233, 0.3);
+            transition: transform 0.1s;
+        }
+
+        .choice-btn:active { transform: scale(0.94); }
+
+        .hint-container {
+            background: #fffbeb;
+            border: 2px dashed #f59e0b;
+            padding: 10px 14px;
+            border-radius: 14px;
+            font-size: 0.85rem;
+            color: #b45309;
+            text-align: center;
+            display: none;
+            width: 100%;
+            margin-top: 10px;
+        }
+
+        .star-rain {
+            position: absolute;
+            font-size: 2rem;
+            animation: fallStar 1s ease-out forwards;
+            pointer-events: none;
+            z-index: 99;
+        }
+
+        @keyframes fallStar {
+            0% { transform: translateY(-30px) scale(0.5); opacity: 0; }
+            50% { opacity: 1; transform: translateY(40px) scale(1.3); }
+            100% { transform: translateY(120px) scale(1); opacity: 0; }
+        }
+
+        .notepad-wrapper {
+            flex-grow: 1;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            height: 100%;
+            min-height: 400px;
+        }
+
+        canvas.draw-board {
+            border: 2px dashed #cbd5e1;
+            border-radius: 18px;
+            background: #ffffff;
+            touch-action: none;
+            flex-grow: 1;
+            width: 100%;
+        }
+
+        .toolbar { display: flex; gap: 8px; margin-top: 10px; }
+
+        .tool-btn {
+            flex: 1;
+            padding: 10px;
+            border: none;
+            border-radius: 12px;
+            font-weight: 700;
+            cursor: pointer;
+            background: #e2e8f0;
+            color: #475569;
+            font-size: 0.85rem;
+        }
+
+        .tool-btn.active {
+            background: #0284c7;
+            color: white;
+            box-shadow: 0 4px 12px rgba(2, 132, 199, 0.3);
+        }
+
+        .certificate-card {
+            background: linear-gradient(135deg, #fffbeb 0%, #fef3c7 100%);
+            border: 6px double #d97706;
+            border-radius: 22px;
+            padding: 25px;
+            text-align: center;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            box-shadow: 0 15px 35px rgba(0,0,0,0.15);
+            margin: 0 auto;
+            max-width: 400px;
+        }
+
+        .certificate-card h3 {
+            color: #b45309;
+            font-size: 1.4rem;
+            font-weight: 900;
+            margin: 0;
+        }
+
+        .cert-name {
+            font-size: 1.4rem;
+            color: #1e293b;
+            font-weight: 900;
+            background: #ffffff;
+            padding: 8px 20px;
+            border-radius: 15px;
+            border: 2px dashed #f59e0b;
+            display: inline-block;
+            margin: 8px auto;
+        }
+
+        .cert-details {
+            display: flex;
+            justify-content: space-around;
+            font-weight: 700;
+            font-size: 0.95rem;
+            color: #475569;
+            background: rgba(255,255,255,0.7);
+            padding: 8px;
+            border-radius: 12px;
+            margin-top: 10px;
+        }
+    </style>
+</head>
+<body>
+
+<div class="game-container">
+    <!-- محتوای بازی (همان کدهای قبلی است، فقط استایل CSS تغییر کرده) -->
+    <!-- صفحه ۱: خوش‌آمدگویی و نام -->
+    <div id="screen-welcome" class="screen welcome-screen">
+        <div class="teacher-badge">طراح و آموزگار: مهناز آقائی | ریاضی پایه چهارم</div>
+        <div class="character-card">🎒👩🏽‍🎓</div>
+        <h1>ماجراجویی سارا<br>در سرزمین زاویه‌ها</h1>
+        <div style="width: 100%; display: flex; flex-direction: column; gap: 8px;">
+            <label style="color: #fff; font-weight: 700; font-size: 0.95rem;">نام قشنگت چیست، دانش‌آموز عزیز؟ 🌟</label>
+            <input type="text" id="student-name-input" class="input-box" placeholder="مثلاً: علی یا زهرا...">
+        </div>
+        <button class="btn" onclick="validateAndStart()" style="background: linear-gradient(135deg, #10b981 0%, #059669 100%);">شروع مأموریت 🚀</button>
+    </div>
+
+    <!-- صفحه ۲: آموزش مفهومی -->
+    <div id="screen-
